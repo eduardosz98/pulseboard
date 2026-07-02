@@ -6,11 +6,15 @@ import Script from 'next/script';
 // routes that need to fetch data (e.g. /pulses/[id]) to build the title.
 // (SR-11 requirement: use generateMetadata only for dynamic routes)
 export const metadata: Metadata = {
-  title: 'PulseBoard — Real-time Team Health for Engineering Teams',
+  title: 'Real-time Team Health for Engineering Teams',
   description: 'Lightweight sprint health checks that take under 5 minutes to run. Built for engineering managers who care about their teams.',
+  alternates: {
+    canonical: '/',
+  },
   openGraph: {
     title: 'PulseBoard — Real-time Team Health',
     description: 'Sprint health checks in under 5 minutes.',
+    url: '/',
     type: 'website',
   },
 };

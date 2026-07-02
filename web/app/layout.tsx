@@ -4,7 +4,10 @@ import './globals.css';
 // WHY lang="en" ON HTML: WCAG 2.1 SC 3.1.1 requires the page language to be
 // programmatically determinable. Screen readers use this to select pronunciation.
 // (AR-08 requirement)
+// WHY metadataBase: required for relative og:image / canonical URLs to resolve
+// to absolute URLs in generated meta tags (SR-01/SR-04 requirements).
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'),
   title: {
     template: '%s | PulseBoard',
     default: 'PulseBoard — Real-time Team Health',
