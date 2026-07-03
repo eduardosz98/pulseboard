@@ -8,11 +8,12 @@ import { PulsesController } from './pulses.controller';
 import { PulsesService } from './pulses.service';
 import { MagicLinksService } from './magic-links/magic-links.service';
 import { PulseTemplatesService } from './pulse-templates/pulse-templates.service';
+import { PulseResponseRepository } from './pulse-response.repository';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Pulse, PulseTemplate, PulseResponse, PulseAssignment])],
   controllers: [PulsesController],
-  providers: [PulsesService, MagicLinksService, PulseTemplatesService],
+  providers: [PulsesService, MagicLinksService, PulseTemplatesService, PulseResponseRepository],
   exports: [PulsesService],
 })
 export class PulsesModule {}

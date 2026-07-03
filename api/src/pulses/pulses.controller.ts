@@ -1,9 +1,12 @@
-import { Controller, Get, Post, Param, Body, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Param, Body, HttpCode, HttpStatus, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../users-auth/auth/guards/jwt-auth.guard';
+import { Public } from '../common/decorators/public.decorator';
 import { CurrentUser, CurrentUserPayload } from '../common/decorators/current-user.decorator';
 import { PulsesService } from './pulses.service';
 import { CreatePulseDto } from './dto/create-pulse.dto';
+import { SendPulseDto } from './dto/send-pulse.dto';
+import { RespondPulseDto } from './dto/respond-pulse.dto';
 
 @ApiTags('pulses')
 @ApiBearerAuth()
@@ -12,33 +15,50 @@ import { CreatePulseDto } from './dto/create-pulse.dto';
 export class PulsesController {
   constructor(private readonly pulsesService: PulsesService) {}
 
-  // TODO (Issue #5): Implement
+  // POST /api/v1/pulses — create a draft pulse (Issue #5)
   @Post()
   async create(@Body() dto: CreatePulseDto, @CurrentUser() user: CurrentUserPayload) {
-    throw new Error('Not implemented — see Issue #5');
+    return this.pulsesService.create({ ...dto, createdById: user.id });
   }
 
-  // TODO (Issue #5): Implement
+  // GET /api/v1/pulses — list the caller's pulses (Issue #5)
   @Get()
   async findMyPulses(@CurrentUser() user: CurrentUserPayload) {
-    throw new Error('Not implemented — see Issue #5');
+    return this.pulsesService.findByCreator(user.id);
   }
 
-  // TODO (Issue #5): Implement
+  // GET /api/v1/pulses/:id — fetch one owned pulse (Issue #5)
   @Get(':id')
   async findOne(@Param('id') id: string, @CurrentUser() user: CurrentUserPayload) {
-    throw new Error('Not implemented — see Issue #5');
+    return this.pulsesService.findOneForCreator(id, user.id);
   }
 
-  // TODO (Issue #6): Implement — send pulse, generate magic links
+  // POST /api/v1/pulses/:id/send — transition draft -> active, mint magic links (Issue #6)
   @Post(':id/send')
-  async send(@Param('id') id: string, @CurrentUser() user: CurrentUserPayload) {
-    throw new Error('Not implemented — see Issue #6');
+  async send(
+    @Param('id') id: string,
+    @Body() dto: SendPulseDto,
+    @CurrentUser() user: CurrentUserPayload,
+  ) {
+    return this.pulsesService.send(id, user.id, dto.assigneeUserIds);
   }
 
-  // TODO (Issue #6): Implement — respond to pulse via magic link token
+  // --- Public magic-link response routes (Issue #6) ----------------------
+  // These are @Public() — no JWT. Auth is the signed, single-use magic-link
+  // token itself. The class-level guard still protects every other route above.
+
+  // GET /api/v1/pulses/respond/:token — validate token, return question context
+  @Public()
+  @Get('respond/:token')
+  async getResponseContext(@Param('token') token: string) {
+    return this.pulsesService.getResponseContext(token);
+  }
+
+  // POST /api/v1/pulses/respond/:token — record an anonymized response
+  @Public()
   @Post('respond/:token')
-  async respond(@Param('token') token: string, @Body() body: any) {
-    throw new Error('Not implemented — see Issue #6');
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async respond(@Param('token') token: string, @Body() dto: RespondPulseDto) {
+    await this.pulsesService.recordResponse(token, dto.value);
   }
 }
